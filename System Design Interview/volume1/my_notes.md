@@ -51,3 +51,10 @@
 - Replicación proporciona alta disponibilidad, pero puede dar inconsistencia entre las réplicas, esto se soluciona con el versionado, cada modificacion de datos es una versión.
 
 # Capítulo 7: Diseño de un generador de identificadores únicos en un sistema distribuido
+- El entrevistador confirma: ID debe ser unico y ordenable, debe incrementarse con el tiempo, no necesariamente en 1 por cada nuevo id, solo contiene números, 64 bits de longitud, sistema debe ser capaz de generar 10.000 IDs por segundo.
+- Replicación multi-maestro utiliza el autoincremento de la propia base de datos, pero en vez de incrementar en 1, incrementa por n (numero de servidores de base de datos en uso), osea cada servidor suma de n en n, el servidor 1: 1, 4, 7... el 2: 2, 5, 8, el 3: 3,6,9.... Pero esto no aumenta con el tiempo, y nos han pedido que si.
+- UUID, forma sencilla, uidentificador único de 128 bits, debido a longitud, improbable que haya un duplicado, if mil millones de uuid por segundo, 50% de probabilidad de crear un duplicado tras 100 años. No requiere coordinación entre servidores. Pero esto no aumenta con el tiempo, supera el numero de bits de longitud, y a parte es alfanumérico.
+- Método servidor de tickets, un unico servidor que se encarga de repartir los IDs, pero hay cuello de botella.
+- Snowflake: 1 bit: 0, 41: timestamp, 5 bits: id centro de datos 2^5: 32 centros de datos, 5 bits para el id de máquina, osea 32 máquinas por centro de datos. y por ultimo 12 bits para un numero de serie que incrementa en 1 cada máquina y se reinicia a 0 cada segundo. Esto da lugar a dudas sobre que pasará cuando se cumplan los 69 años en milisegundos de los bits del timestamp, entrará en juego el bit reservado? se incrementará el epoch time y que pasaría con los ids antiguos en ese caso...
+
+# Capítulo 8: Diseño de URL acortadas
