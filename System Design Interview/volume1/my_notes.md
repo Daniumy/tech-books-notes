@@ -64,3 +64,32 @@
 - Para pasar de corta a larga, vamos a usar traducción hash, para saber la longitud del hashvalue, tenemos que recordar que queremos admitir hasta 365 mil millones de URLs, y un hashvalue es rango alfanumérico que son 62 caracteres posibles, hay que encontrar, 62^7 da 3,5 trillones, y 62^6 da 56 mil millones, así que para poder hacer store de 365 mil millones de urls necesitaremos al menos un hashvalue de longitud 7, para que hay acombinaciones suficientes.
 - Funciones hashconocidas son crc32, md5, sha-1 pero todas ellas tienen más de 7 caracteres tras hashear un valor, se podría quedar simplemente con los 7 primeros caracteres pero podría haber colisiones.
 - Menciona el método conversion base62 que bueno es util para convertir ids que se generen para cada entrada de url larga, ejemplo.com -> id: 125421344 en bbdd, y eso convirtiendolo a base62 pues da 8ufOU
+
+# Capítulo 9: Diseño de rastreadores web
+- Propósito del rastreador será indexación de motores de búsqueda, cuantas páginas recopila el rastreador cada mes, mil millones, solo html, almacenamos los html como máximo 5 años.
+- 400 paginas por segundo, QP máximo será 800, 2x400, tamaño promedio de página de 500kb, necesitaremos 500tb al mes de espacio, por lo tanto, 30PB de almacenamiento para el contenido en 5 años.
+- ![alt text](image-1.png) menciona algo como esto, y pue el contenido mas popular se guarda en memoria el otro en disco, todo relativamente intuitivo, pasamos al diseño más en profundidad.
+- no voy a indagar más en esta sección, la he leido, la mayoría de texto es muy nicho, menciona por encima DFS vs BFS para exploración de grafo, y cosas muy nicho de exploración de url como tal.
+
+A partir de aquí, hay 5 capitulos más, voy a elegir unicamente los que considero más interesantes.
+
+# Capítulo 10: Diseño de un sistema de notificaciones
+- Sistema en tiempo real, los usuarios deben recibir las notificaciones lo más rápido posible, iOS, android y pc, las notificaciones pueden ser activadas por las apps cliente y programadas por el servidor, el usuario puede optar por no recibir, cuantas se envían al día, 10 millones push en movil, 1 millon en sms y 5 millones en email.
+- Como siempre, primero solucion alto nivel: notificaciones push de iOS -> provider que crea la solicitud de notificación y la envía a APNS de apple y este se lo manda al dispositivo. Android es similar solo que es Firebase Cloud Messaging en lugar de APNs. Para los SMS se suelen usar servicios de terceros para esos sms que en comparación a los flujos anteriores irían en lugar del intermediario de los sistemas operativos. Correos pues lo mismo aunque eso ya a eleccion de las empresas usar sus propios servidores de correo o usar sendgrid mailchimp etc.
+- Pasemos a plantear el diseño inicial, y para ello usaré la imagen ya que queda muy claro, la clave de este diseño son las colas de mensajes ![alt text](image-2.png)
+- Es importante que las notificaciones no se pierdan, debe ser un sistema fiable, pueden retrasarse o reordenarse pero no perderse, por ello es importante que los workers que reciben las notificaciones de la cola, implemente un sistema de logging de las notificaciones en una base de datos e implemente un sistema de reintento.
+- Al usar sistemas distribuidos podemos generar notis duplicadas, cuando se recibe una peti de notificacion, se verifica su ID para intentar evitarlo.
+- Habla de varias cosas más en el libro muy generales y concluye que un proper final design sería el siguiente: ![alt text](image-3.png)
+
+# Capítulo 14: Diseñando Youtube
+- Vamos a limitarnos a simplemente la capacidad de subir y ver vídeos, para apps moviles, navegadores y smart tvs, 5 millones usuarios activos diarios que ven 5 videos al dia, un 10% users sube un video al día, tamaño promedio 300mb, usuarios internacionales, y con la mayoría de resoluciones y formatos de vídeo, debe haber cifrado, tamaño máximo de 1gb de video.
+- Almacenamiento total requerido al día 150TB de vídeos al día haciendo unos cálculos de lo anterior, como hemos dicho que son videos que ve gente de todo el mundo, necesitaremos pagar servicios de CDN, buscando los precios de CDN de amazon llegamos a la conclusion de que 5 millones x 5 videos al dia por 300mb de video x 0.02$ que vale de media 150k dólares al día.
+- En la "entrevista" se nos indicó que nos centremos en proceso de carga de vídeo y de transmitir el vídeo como hemos dicho, empecemos por el proceso de subir el video: ![alt text](image-4.png)
+- De la foto solo resaltaré algunas cosas, como que hay caches y bbdd de metadatos de los vídeos, hay servidores específicos para la transcodificación de vídeos.
+- 1. Se sube un vídeo que se guarda raw en disco
+- 2. el servidor de transcodificacion recupera ese video y transcodifica
+3. se avisa cuando se finalice y se distribuye ese video a la cdn y se actualiza la base de datos de metadatos y de caché una vez finaliza la transcodificacion
+4 se notifica al cliente que el video se ha subido satisfactoriamente
+
+- transmision de video, cuando clicas en un video normalmente es inmediato verdad? pero como funciona esta transmisión de vídeos realmente?
+from here este capitulo se vuelve MUY nicho, y no me interesa, so, skip.
