@@ -13,6 +13,7 @@ folder is readable on GitHub without opening anything.
 | Book | Author | Folder | Status |
 | --- | --- | --- | --- |
 | *System Design Interview: An Insider's Guide* | Alex Xu | [`System Design Interview/`](System%20Design%20Interview) | In progress — chapters 1–10 and 14 |
+| *AI Engineering: Building Applications with Foundation Models* | Chip Huyen | [`AI Engineering/`](AI%20Engineering) | Just started — introduction |
 
 ## Structure
 
@@ -20,6 +21,7 @@ folder is readable on GitHub without opening anything.
 <Book name>/
 ├── README.md      # cleaned-up version, readable on GitHub
 ├── my_notes.md    # raw notes taken while reading
+├── cover.jpg      # book cover, to identify it
 └── image*.png     # diagrams referenced by the notes
 ```
 
@@ -49,6 +51,7 @@ para que la carpeta se pueda leer en GitHub sin abrir nada.
 | Libro | Autor | Carpeta | Estado |
 | --- | --- | --- | --- |
 | *System Design Interview: An Insider's Guide* | Alex Xu | [`System Design Interview/`](System%20Design%20Interview) | En curso — capítulos 1–10 y 14 |
+| *AI Engineering: Building Applications with Foundation Models* | Chip Huyen | [`AI Engineering/`](AI%20Engineering) | Empezando — introducción |
 
 ## Estructura
 
@@ -56,6 +59,7 @@ para que la carpeta se pueda leer en GitHub sin abrir nada.
 <Nombre del libro>/
 ├── README.md      # versión limpia, legible en GitHub
 ├── my_notes.md    # notas originales tomadas mientras leo
+├── cover.jpg      # portada del libro, para identificarlo
 └── image*.png     # diagramas referenciados en las notas
 ```
 

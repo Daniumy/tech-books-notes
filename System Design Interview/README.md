@@ -1,5 +1,9 @@
 # System Design Interview — Alex Xu
 
+<p align="center">
+  <img src="cover.jpg" alt="Portada de System Design Interview: An Insider's Guide, de Alex Xu" width="250">
+</p>
+
 > **Antes de nada:** esto es una versión "bonita" de mis notas reales. El texto original,
 > con las prisas, las faltas y las ideas a medio cocinar, está en [`my_notes.md`](my_notes.md).
 > Aquí he pasado todo por AI para ordenarlo y que se lea bien en GitHub, pero las opiniones,
