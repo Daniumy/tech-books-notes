@@ -69,3 +69,92 @@ en el ml tradicional, normalmente los modelos son close ended, osea los resultad
 ### Inference optimization
 
 esto es hacer los modelos mas rapidos y más baratos.
+
+# Capítulo 2. Understanding Foundation Models
+
+Un AI model será tan bueno como lo sea el data en el que entrene, si en su dataset no hay español, no sabrá traducir del inglés al español. 
+
+La calidad del dataset es más importante que la cantidad en los niveles altos, un modelo entrenado con menos tokens pero de data de programaación muy refinado y de calidad, puede funcionar mejor que un modelo con mucha más data de programación pero de menor calidad, y por supuesto será más liviano.
+
+El problema del idioma es real, se estima que el data con el que un modelo es entrenado es un 45% inglés y el resto otros idiomas, hay idiomas con menos de un 1%, lo que da lugar a alucinaciones en ciertos idiomas, pero ya que un llm es bueno traduciendo, no podríamos simplemente traducir lo que se ponga en otro idioma al inglés y ya (osea, que lo haga el llm), esto tiene el mismo problema, no entiende bien la primera petición en el idioma nativo, y la traducción puede conllevar a pérdida de información.
+
+## Domain-Specific Models
+
+Aunque los modelos foundation lo hacen bien en cualquier dominio, no tienen expertise en algunos dominios como por ejemplo drug discovery o cancer screening, porque no han sido muy entrenados ya que requieren datos que es improbable encontrarlos publicamente en el internet
+
+## Modeling
+
+Antes de entrenar un modelo, primero los devs tienen que decidir la arquitectura a seguir, cuantos parámetros debería tener.
+
+### Arquitectura del modelo
+
+La más conocida es la transformer arquitecture, basada en el mecanismo de atención
+
+#### Transformer arquitecture
+
+Esta secuencia se popularizó a raiz del sequence to sequence que implementó google en el google translate, a un alto nivel lo que hace es procesa inputs y un decodificador que genera outputs, esos inputs y outputs pues son secuencias de textos.
+
+Era algo secuencial, sin procesar el primer input token no podrían pasar al siguiente, en traducciones largas podia tardar mucho, esto lo soluciona la arquitectura transformer con el "mecanismo de atención" que permite al modelo calcular la importancia de los diferentes input tokens, mirandolos todos al mismo tiempo.
+
+En el corazón de la arquitectura transformer se encuentra el mecanismo de atención. En este mecanismo hay un query vector (Q), que tiene el estado en el que se encuentra el decoding step, hay un key vector (K), que representa un token anterior y por ultimo value vector (V) que representa el valor actual de unn token previo
+Este mecanismo calcula cuanta atencion darle a un input token, en base al K y al Q, si sale puntuacion alta significa que el modelo usará más contenido del V de ese token.
+
+Conforme avanzaba en este apartado, me daba cuenta de lo complejo que es, para entenderlo bien, voy a intentar hacer un resumen para dummies.
+El modelo genera una Query para el token que se está procesando, compara esa query con las keys de tokens anteriores para comprobar si alguno de esos tokens tiene relacion con lo que se busca en el actual, y calcula que tokens anteriores son más relevantes, cuanto mayor sea la similitud entre K y Q mas atención recibe ese token. Y utiliza los Values de los tokens anteriores para construir la informacion que necesita.
+"El perro persiguió al gato porque estaba asustado"
+Cuando procese "asustado" podría darle más peso al perro que al gato, dependiendo del contexto, las famosas alucinaciones.
+Los modelos son multi headed, tienen como cabezas que se encargan de ciertas tareas, por ejemplo una de relaciones entre sujetos y verbos, otras de palabras que referencian a otras palabras.
+Por ejemplo Llama 2-7B tiene dimensión 4096 (cada matriz es de 4096), y tiene 32 cabezas, cada cabeza trabaja con vectores de dimensión de 128, al terminar se juntan los resultados y se aplica otra matriz de pesos (importancia) llamada output projection.
+
+#### que determina el tamaño de un modelo
+principalmente estos 4 factores:
+cuantos bloques transformer tiene
+tamaño de los vectores internos (model dimension)
+feedforward dimension (tamaño de las capas internas del MLP)
+vocabulary size, cuantos tokens diferentes conoce el modelo
+
+otro concepto importante es el context length, la cantidad de tokens que el modelo puede tener en cuenta en una secuencia, cuanto  mas contexto, mas memoria necesita, para almacenar las keys y las values de tokens anteriores (la kV Cache)
+
+### Model Size
+El número de parámetros nos ayuda a estimar los recursos needed to train and run e model, si tiene 7 billion parameters y cada parámetro usa 2 bytes (16 bits), podemos cacular que la GPU memory necesaria para el modelo será de al menos 14 billliion bytes (14GB).
+
+Hay modelos que son Mixture of Experts osea que tienen otra division dentro de lo que hemos explicado, de expertos, los parámetros se dividen en 8 expertos por ejemplo, y segun la tarea pues se le asigna uno o dos expertos (subset de data y vectores) a esa tarea, haciendolo más liviano.
+
+### Scaling extrapolation
+El rendimiento de un modelo depende muco de los valores de sus hiperparámetros, de hecho con modelos pequeños suelen probar varios entrenos con distintos hiperparámetros para quedarse con el que mejor performe, pero con llms, esto es muy costoso, asi que el estudio de hyperparámetros para predicir cual hará mejor trabajo se ha convertido en un subcampo muy importante.
+Un parametros se aprende por el modelo en el entrenamiento, un hiperparametro es set by los devs al inicio para configurar el modelo y como este aprenderá, incluye el numero de capas, batch size, learning rate, y muchas mas cosas.
+A este subcampo se le llama scaling extrapolation.
+
+### Scaling Bottlenecks
+Hasta ahora cada vez que e duplica el tamaño de un modelo, se duplica su performance, bueno no exactamente pero se entiende, pero cuanto durará esto? ya hay algunos bottlenecks a la vista, el training data y la electricity. El training data ya esta llegando a su limite, ya se sube mucha mas informacion a internet hecha por ia que por humanos, osea se va a autoalimentar la ia a si misma, lo que causa degradación.
+
+Y luego electricidad, a este ritmo consumirán un 20% electricidad del mundo
+
+## Post Training
+
+Si un modelo ha sido pre trained en public data, será racista, sexista, malo, etc.
+Generalmente, primero hay un finetuning supervisado,  y un finetuning de preferencias que normalmente se hace para que de outputs mas alineados con humanos. En resumen pre training es para conseguir la mejor performance dados x tokens y peso de modelo, y el post training es para que esa resupuesta sea legible por humanos.
+
+### Finetuning supervisado
+modelos pre-entrenados normalmente intentan completar un texto en vez de conversar, "how to make a pizza" no queremos que continue con "made without oven" queremos que nos responda como hacer una pizza. esto lo hace un humano en post training
+
+### preference finetuning
+ell objetivode esto es hacer que la ia se comporte, aunque es algo ambiguo, diferente gente piensa de diferentes formas.
+esto se hace con modelo de rewards, que premia a los llms cuando responden algo humanamente correcto.
+
+## Sampling
+
+Los outputs que recibimos del modelo, cumplen ciertas plantillas, y hay algunas estrategias como temperature, top-k y top-p
+
+### Temperature
+
+Sirve para dar respuestas más creativas, en vez de my favorite color is... red, my favorite color is the color of your eyes, siendo the una palabra con un 0.2% de continuar la frase, ha prevalecido.
+
+### Top K
+Reduce la carga de computacion sin sacrificar mucho la diversidad de las respiestas, simplemete si no entiendo mal da más o menos posibilidad de que salgan palabras menos probables a gusto del dev
+
+## The Probabilistic Nature of AI
+
+AI es probabilistica, es decir, si piensa que 70% españa es el mejor pais para vivir, y 30% italia, dirá 7/10 veces españa y 3/10 veces italia. Lo contrario a probabilista es determinista, la respuesta es la misma siempre sin variaciones aleatorias. Esta probabilistica puede causar alucinaciones.
+
+Las alucionaciones se analizaron y un estudio dice que la mayoria son causadas por datos falsos que han aprendido, aunque son improbables, a veces los usan, por ejemplo, quien es daniel maestre yepes? ... un astronauta, y siendo ese su primer output token, como hemos aprendido, esto lo reutiliza en el contexto e intenta explicar todo a continuacion suponiendo que esto es verdad.
