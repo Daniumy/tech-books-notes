@@ -72,3 +72,197 @@ Q-001	Implementation FAQ question
 T1, T1.1	Task
 
 ## Chapter 4: Writing Effective Specs
+Una spec es buena si un agente o humano sin contexto puede leerlo, y hacerlo correctamente.
+Debes ser especifico, no vale decir, que la api sea rapida, debes especificar tiempos concretos, y eso llevará a otras concreciones, no vale con decir, handle errors, debes ser especifico.
+Hay que usar el negative scope, para evitar que un agente en caso de dudas tome esos caminos, decir que NO debe hacer.
+
+# PART II: IN PRACTICE — TASKFLOW PRO
+## Chapter 5: The TaskFlow Pro Project
+
+Aqui el libro pone un ejemplo practico de un producto siendo construido con sdd el cual no voy a copiar simplemente voy a leer.
+
+# PART III: EXECUTING WITH AGENTS
+
+## Chapter 11: SDD with Claude Code
+Recomienda crear una skill, que sea una encargada de create or update requirements.md para una feature.
+La description será muy importante para indicar cuando debe usar la skill el agente.
+
+Por la opinión del escritor, en su experiencia los mejores resultados vienen cuando usa 3 agentes
+Arquitect, lee todo el steering y el producto que se quiere, crea requirements.md y design.md. nunca escribe codigo, solo planea
+Implementer: lee tasks.md y .status y si está tasks:approved implementa las tareas. Hay que indicarle que pare cuando haya ambigüedad
+Reviewer: lee los requirements, design y tasks y el codigo generado, y avisa si encuentra algún gap.
+
+# Ready To Use Templates:
+requirements.md:
+# [Feature], Requirements
+
+**Status:** draft
+**Version:** 1.0
+**Author:** [name]
+**Date:** [YYYY-MM-DD]
+
+## Overview
+[One paragraph: what the feature does, why now, who it's for.]
+
+## Goals
+- [Measurable goal 1]
+- [Measurable goal 2]
+
+## Non-Goals (v1)
+- [What you will NOT build — be explicit]
+- [An item that might look like an oversight + a one-line reason]
+
+## User Stories
+
+### US-001: [Title]
+**As a** [persona],
+**I want to** [action],
+**so that** [benefit].
+
+**Acceptance criteria:**
+- [ ] [Observable, testable criterion]
+- [ ] [Edge-case criterion]
+
+## Functional Requirements
+
+### FR-001: [Name] (Must Have) — US-001
+THE SYSTEM SHALL [specific, unambiguous behavior].
+
+### FR-002: [Name] (Must Have) — US-001
+WHEN [trigger], THE SYSTEM SHALL [response].
+
+### FR-003: [Name] (Should Have) — US-002
+WHILE [state], THE SYSTEM SHALL NOT [prohibited action].
+
+### FR-004: [Name] (Must Have) — US-001
+IF [unwanted condition], THE SYSTEM SHALL [mitigation].
+
+## Non-Functional Requirements
+
+### NFR-001: Performance
+THE SYSTEM SHALL respond to [operation] in under [X]ms at p95
+for [load condition].
+
+### NFR-002: Security
+THE SYSTEM SHALL [specific behavior, e.g. "validate a signed JWT on every mutation before any business logic"].
+
+### NFR-003: Accessibility
+THE SYSTEM SHALL meet WCAG 2.1 AA for all new components.
+
+## Constraints
+- **Technology:** [e.g. "use the existing PostgreSQL instance"]
+- **Timeline:** [e.g. "ship before [date], for [event]"]
+- **Compliance:** [e.g. "PII encrypted at rest"]
+
+## Decisions
+
+### D-001: [Title]
+**Decision:** [what was decided]
+**Rationale:** [why; what problem it solves]
+**Alternatives considered:** [what was evaluated and rejected]
+
+## Questions
+
+### Q-001 (open|answered): [question that blocks approval]
+
+## Implementation FAQ
+
+**Q: [Anticipated ambiguity — cascades, conflicting states]**
+A: [Explicit answer, no "it depends"]
+
+**Q: [Access/visibility edge case]**
+A: [Who sees what, under which conditions]
+
+## Success Metrics
+- [ ] [Verifiable metric]
+
+## Risks
+
+| Risk    | Likelihood   | Impact       | Mitigation |
+| ------- | ------------ | ------------ | ---------- |
+| [R-001] | Low/Med/High | Low/Med/High | [action]   |
+
+## Confirm before building
+Do not advance to design until you restate the FRs in your own words. If any criterion is ambiguous, ask first.
+
+design.md:
+# [Feature], Design
+
+**Status:** draft
+**Requirements:** @requirements.md
+
+## Executive Summary
+[The architecture in two sentences.]
+
+## Requirements Mapping
+
+| Requirement | Decision / design section       |
+| ----------- | ------------------------------- |
+| FR-001      | [where and how it is satisfied] |
+| FR-002      | [...]                           |
+
+## Architecture
+[Components/modules and responsibilities. A diagram if it helps.]
+
+## Data Model
+[Schema with constraints. A business rule that fits in the database goes in the database.]
+
+## API Contract
+[Endpoints, inputs, outputs, error codes.]
+
+## Security and Permissions
+[Who can do what; where the check happens.]
+
+## Edge Cases
+- [Concurrency, invalid states, removed resources...]
+
+## Technical Decisions
+
+### TD-001: [Title]
+**Decision:** [what]
+**Rationale:** [why]
+**Alternatives:** [what was rejected and why]
+
+## Verification Strategy
+[How each FR becomes a test; commands.]
+
+## Risks and Mitigations
+[What could go wrong with this approach.]
+
+
+tasks.md:
+# [Feature], Tasks
+
+**Status:** draft
+**Total estimate:** [X days]
+
+## Readiness Check
+- [ ] requirements:approved and design:approved in .status
+- [ ] Every Must Have covered by at least one task
+- [ ] Critical questions (Q-*) answered
+- [ ] Every task has dependencies, criteria, and verification
+
+## Coverage
+
+| Requirement | Tasks |
+| ----------- | ----- |
+| FR-001      | T1.1  |
+
+## Phase 1: [Name] ([time])
+
+### T1.1: [Title]
+**Requirement:** FR-001 · **Priority:** P0
+**Estimate:** [2-4h] · **Dependencies:** [—|T…]
+- [ ] [Work checklist item]
+- [ ] [Tests alongside — not a separate task]
+
+**Acceptance criteria:**
+- [Observable, independently testable]
+
+**Likely files:**
+- `path/file.ts`
+
+**Verification:** `[exact command]` (or manual/N-A, stated)
+
+## Phase dependencies
+[Diagram or list.]

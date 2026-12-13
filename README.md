@@ -26,7 +26,7 @@ them instead of forgetting them a week later.
 | --- | --- | --- | --- |
 | *System Design Interview: An Insider's Guide* | Alex Xu | [`System Design Interview/`](System%20Design%20Interview) | In progress — chapters 1–10 and 14 |
 | *AI Engineering: Building Applications with Foundation Models* | Chip Huyen | [`AI Engineering/`](AI%20Engineering) | Just started — introduction |
-| *Spec-Driven Development: Shipping Production Software with AI Agents* | Felipe Fontoura | [`Spec Driven Development/`](Spec%20Driven%20Development) | Just started — foundations |
+| *Spec-Driven Development: Shipping Production Software with AI Agents* | Felipe Fontoura | [`Spec Driven Development/`](Spec%20Driven%20Development) | Finished — notes on the method, agents and templates |
 
 ## Structure
 
@@ -78,7 +78,7 @@ solidificarlas en vez de olvidarlas una semana después.
 | --- | --- | --- | --- |
 | *System Design Interview: An Insider's Guide* | Alex Xu | [`System Design Interview/`](System%20Design%20Interview) | En curso — capítulos 1–10 y 14 |
 | *AI Engineering: Building Applications with Foundation Models* | Chip Huyen | [`AI Engineering/`](AI%20Engineering) | Empezando — introducción |
-| *Spec-Driven Development: Shipping Production Software with AI Agents* | Felipe Fontoura | [`Spec Driven Development/`](Spec%20Driven%20Development) | Empezando — fundamentos |
+| *Spec-Driven Development: Shipping Production Software with AI Agents* | Felipe Fontoura | [`Spec Driven Development/`](Spec%20Driven%20Development) | Terminado — notas del método, agentes y plantillas |
 
 ## Estructura
 
